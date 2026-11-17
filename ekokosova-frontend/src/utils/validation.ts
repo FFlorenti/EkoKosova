@@ -1,0 +1,95 @@
+import { isMunicipality } from '../constants/municipalities'
+import { REPORT_RULES } from '../constants/reporting'
+import type { ContactMessage } from '../types/contact'
+import { isPollutionType } from '../types/report'
+
+export type FormErrors<T> = Partial<Record<keyof T, string>>
+
+export function errorAttributes(id: string, error?: string) {
+  return {
+    'aria-invalid': error ? true : undefined,
+    'aria-describedby': error ? `${id}-error` : undefined,
+  }
+}
+
+export interface ReportFormValues {
+  type: string
+  title: string
+  description: string
+  municipality: string
+  address: string
+  latitude: string
+  longitude: string
+}
+
+export function validateReport(values: ReportFormValues) {
+  const errors: FormErrors<ReportFormValues> = {}
+  const title = values.title.trim()
+  const description = values.description.trim()
+
+  if (!isPollutionType(values.type)) {
+    errors.type = 'Zgjidhni llojin e ndotjes.'
+  }
+
+  if (!title) {
+    errors.title = 'Shkruani titullin e raportit.'
+  } else if (title.length > REPORT_RULES.titleMax) {
+    errors.title = `Titulli mund të ketë deri në ${REPORT_RULES.titleMax} karaktere.`
+  }
+
+  if (!description) {
+    errors.description = 'Përshkruani ndotjen.'
+  } else if (description.length > REPORT_RULES.descriptionMax) {
+    errors.description = `Përshkrimi mund të ketë deri në ${REPORT_RULES.descriptionMax} karaktere.`
+  }
+
+  if (!isMunicipality(values.municipality)) {
+    errors.municipality = 'Zgjidhni komunën.'
+  }
+
+  if (!values.address.trim()) {
+    errors.address = 'Shkruani adresën ose një përshkrim të vendit.'
+  }
+
+  if (values.latitude || values.longitude) {
+    const latitude = Number(values.latitude)
+    const longitude = Number(values.longitude)
+
+    if (!values.latitude || Number.isNaN(latitude) || latitude < -90 || latitude > 90) {
+      errors.latitude = 'Gjerësia duhet të jetë numër mes -90 dhe 90.'
+    }
+    if (!values.longitude || Number.isNaN(longitude) || longitude < -180 || longitude > 180) {
+      errors.longitude = 'Gjatësia duhet të jetë numër mes -180 dhe 180.'
+    }
+  }
+
+  return errors
+}
+
+const EMAIL_PATTERN = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/
+
+export function validateContact(values: ContactMessage) {
+  const errors: FormErrors<ContactMessage> = {}
+  const name = values.name.trim()
+  const message = values.message.trim()
+
+  if (name.length < 2) {
+    errors.name = 'Shkruani emrin dhe mbiemrin.'
+  }
+
+  if (!values.email.trim()) {
+    errors.email = 'Shkruani adresën e email-it.'
+  } else if (!EMAIL_PATTERN.test(values.email.trim())) {
+    errors.email = 'Adresa e email-it nuk është valide.'
+  }
+
+  if (!values.subject) {
+    errors.subject = 'Zgjidhni temën e mesazhit.'
+  }
+
+  if (message.length < 10) {
+    errors.message = 'Mesazhi duhet të ketë të paktën 10 karaktere.'
+  }
+
+  return errors
+}

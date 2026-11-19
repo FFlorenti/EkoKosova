@@ -1,8 +1,10 @@
 import { Link } from 'react-router'
 import heroImage from '../assets/hero.webp'
 import { REPORT_NEW_PATH } from '../components/layout/navigation'
+import { ReportCta } from '../components/layout/ReportCta'
 import { ReportList } from '../components/reports/ReportList'
 import { Icon } from '../components/ui/Icon'
+import { SectionHeading } from '../components/ui/SectionHeading'
 import { MUNICIPALITIES } from '../constants/municipalities'
 import { POLLUTION_TYPE_INFO, REPORT_STATUS_INFO } from '../constants/reporting'
 import { POLLUTION_TYPES, REPORT_STATUSES, type ReportStatus } from '../types/report'
@@ -146,41 +148,10 @@ export default function Ballina() {
         </div>
       </section>
 
-      <section className="py-16 sm:py-20">
-        <div className="container-page">
-          <div className="relative overflow-hidden rounded-3xl bg-brand-700 px-6 py-12 text-center sm:px-12 sm:py-16">
-            <Icon name="leaf" className="absolute -top-6 -right-6 size-40 text-white/5" />
-
-            <h2 className="text-3xl font-bold tracking-tight text-white">Keni parë ndotje në lagjen tuaj?</h2>
-            <p className="mx-auto mt-3 max-w-xl text-brand-50/90">
-              Një raport i juaji, me foto dhe lokacion, i ndihmon institucionet të veprojnë më shpejt.
-            </p>
-
-            <div className="mt-8 flex flex-col justify-center gap-3 sm:flex-row">
-              <Link to={REPORT_NEW_PATH} className="btn-light px-6 py-3 text-base">
-                <Icon name="send" className="size-5" />
-                Raporto tani
-              </Link>
-              <Link
-                to="/kontakto"
-                className="btn border border-white/30 px-6 py-3 text-base text-white hover:bg-white/10"
-              >
-                Na kontaktoni
-              </Link>
-            </div>
-          </div>
-        </div>
-      </section>
+      <ReportCta
+        title="Keni parë ndotje në lagjen tuaj?"
+        text="Një raport i juaji, me foto dhe lokacion, i ndihmon institucionet të veprojnë më shpejt."
+      />
     </>
-  )
-}
-
-function SectionHeading({ eyebrow, title, text }: { eyebrow: string; title: string; text?: string }) {
-  return (
-    <div className="max-w-2xl">
-      <p className="text-sm font-semibold tracking-wide text-brand-700 uppercase">{eyebrow}</p>
-      <h2 className="mt-2 text-3xl font-bold tracking-tight text-ink">{title}</h2>
-      {text && <p className="mt-3 text-base text-muted">{text}</p>}
-    </div>
   )
 }

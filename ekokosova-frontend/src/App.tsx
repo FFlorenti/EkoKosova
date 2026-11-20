@@ -9,6 +9,7 @@ import RaportetEMia from './pages/raportimi/RaportetEMia'
 import Raportimet from './pages/raportimi/Raportimet'
 import RaportoNdotje from './pages/raportimi/RaportoNdotje'
 import Regjistrohu from './pages/Regjistrohu'
+import RrethNesh from './pages/RrethNesh'
 
 export default function App() {
   return (
@@ -16,6 +17,7 @@ export default function App() {
       <Routes>
         <Route element={<Layout />}>
           <Route index element={<Ballina />} />
+          <Route path="rreth-nesh" element={<RrethNesh />} />
           <Route path="raportimet" element={<Raportimet />} />
           <Route path="raportimet/raporto" element={<RaportoNdotje />} />
           <Route path="raportet-e-mia" element={<RaportetEMia />} />

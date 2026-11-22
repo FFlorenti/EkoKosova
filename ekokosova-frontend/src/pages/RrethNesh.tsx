@@ -1,6 +1,7 @@
 import { AudienceSection } from '../components/about/AudienceSection'
 import { MissionSection } from '../components/about/MissionSection'
 import { ValuesSection } from '../components/about/ValuesSection'
+import { ReportCta } from '../components/layout/ReportCta'
 import { PageHeader } from '../components/ui/PageHeader'
 
 export default function RrethNesh() {
@@ -14,6 +15,10 @@ export default function RrethNesh() {
       <MissionSection />
       <ValuesSection />
       <AudienceSection />
+      <ReportCta
+        title="Bëhuni pjesë e ndryshimit"
+        text="Çdo raport i saktë e bën problemin më të vështirë për t'u injoruar."
+      />
     </>
   )
 }

@@ -1,0 +1,83 @@
+generator client {
+  provider     = "prisma-client"
+  output       = "../src/infrastructure/common/prisma/generated"
+  moduleFormat = "cjs"
+}
+
+datasource db {
+  provider = "postgresql"
+}
+
+enum UserRole {
+  User
+  Admin
+}
+
+enum PollutionType {
+  Air
+  Water
+  Soil
+  Waste
+  Noise
+}
+
+enum ReportStatus {
+  Submitted
+  UnderReview
+  Verified
+  Resolved
+  Rejected
+}
+
+model User {
+  id           String            @id @default(uuid()) @db.Uuid
+  name         String            @db.VarChar(100)
+  email        String            @unique @db.VarChar(254)
+  passwordHash String
+  role         UserRole          @default(User)
+  isActive     Boolean           @default(true)
+  createdAt    DateTime          @default(now())
+  reports      PollutionReport[]
+}
+
+model PollutionReport {
+  id           String        @id @db.Uuid
+  userId       String        @db.Uuid
+  title        String        @db.VarChar(150)
+  description  String        @db.VarChar(2000)
+  type         PollutionType
+  status       ReportStatus  @default(Submitted)
+  municipality String        @db.VarChar(60)
+  address      String        @db.VarChar(255)
+  latitude     Float?
+  longitude    Float?
+  createdAt    DateTime      @default(now())
+  updatedAt    DateTime      @updatedAt
+  user         User          @relation(fields: [userId], references: [id])
+  images       ReportImage[]
+
+  @@index([status, createdAt])
+  @@index([municipality])
+  @@index([type])
+  @@index([userId])
+}
+
+model ReportImage {
+  id         String          @id @db.Uuid
+  reportId   String          @db.Uuid
+  url        String
+  storageKey String
+  position   Int
+  report     PollutionReport @relation(fields: [reportId], references: [id], onDelete: Cascade)
+
+  @@index([reportId])
+}
+
+model ContactMessage {
+  id        String   @id @db.Uuid
+  name      String   @db.VarChar(100)
+  email     String   @db.VarChar(254)
+  subject   String   @db.VarChar(150)
+  message   String   @db.VarChar(2000)
+  createdAt DateTime @default(now())
+}

@@ -1,0 +1,15 @@
+services:
+  db:
+    image: postgres:17
+    container_name: ekokosova-db
+    environment:
+      POSTGRES_DB: ekokosova
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?Vendosni POSTGRES_PASSWORD te .env}
+    ports:
+      - '5434:5432'
+    volumes:
+      - ekokosova-data:/var/lib/postgresql/data
+
+volumes:
+  ekokosova-data:

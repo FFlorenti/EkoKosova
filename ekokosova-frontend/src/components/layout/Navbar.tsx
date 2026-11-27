@@ -7,7 +7,7 @@ import { Logo } from './Logo'
 import { NAV_LINKS, REPORT_NEW_PATH } from './navigation'
 
 const linkClass = ({ isActive }: { isActive: boolean }) =>
-  `rounded-lg px-3 py-2 text-sm font-medium transition-colors ${
+  `rounded-lg px-3 py-2 text-sm font-medium whitespace-nowrap transition-colors ${
     isActive ? 'bg-brand-50 text-brand-800' : 'text-ink/80 hover:bg-brand-50 hover:text-brand-800'
   }`
 
@@ -28,7 +28,7 @@ export function Navbar() {
       <nav className="container-page flex h-16 items-center justify-between gap-4" aria-label="Navigimi kryesor">
         <Logo />
 
-        <ul className="hidden items-center gap-1 md:flex">
+        <ul className="hidden items-center gap-1 xl:flex">
           {NAV_LINKS.map((link) => (
             <li key={link.to}>
               <NavLink to={link.to} end={link.to === '/'} className={linkClass}>
@@ -63,7 +63,7 @@ export function Navbar() {
           </Link>
           <button
             type="button"
-            className="rounded-lg p-2 text-ink hover:bg-brand-50 md:hidden"
+            className="rounded-lg p-2 text-ink hover:bg-brand-50 xl:hidden"
             onClick={() => setOpen((value) => !value)}
             aria-expanded={open}
             aria-controls="mobile-menu"
@@ -75,7 +75,7 @@ export function Navbar() {
       </nav>
 
       {open && (
-        <div id="mobile-menu" className="border-t border-line bg-white md:hidden">
+        <div id="mobile-menu" className="border-t border-line bg-white xl:hidden">
           <ul className="container-page flex flex-col gap-1 py-3">
             {NAV_LINKS.map((link) => (
               <li key={link.to}>

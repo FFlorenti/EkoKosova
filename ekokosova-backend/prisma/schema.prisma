@@ -30,31 +30,33 @@ enum ReportStatus {
 }
 
 model User {
-  id           String            @id @default(uuid()) @db.Uuid
-  name         String            @db.VarChar(100)
-  email        String            @unique @db.VarChar(254)
-  passwordHash String
-  role         UserRole          @default(User)
-  isActive     Boolean           @default(true)
-  createdAt    DateTime          @default(now())
-  reports      PollutionReport[]
+  id            String            @id @default(uuid()) @db.Uuid
+  name          String            @db.VarChar(100)
+  email         String            @unique @db.VarChar(254)
+  passwordHash  String
+  role          UserRole          @default(User)
+  isActive      Boolean           @default(true)
+  createdAt     DateTime          @default(now())
+  reports       PollutionReport[]
+  statusChanges StatusChange[]
 }
 
 model PollutionReport {
-  id           String        @id @db.Uuid
-  userId       String        @db.Uuid
-  title        String        @db.VarChar(150)
-  description  String        @db.VarChar(2000)
-  type         PollutionType
-  status       ReportStatus  @default(Submitted)
-  municipality String        @db.VarChar(60)
-  address      String        @db.VarChar(255)
-  latitude     Float?
-  longitude    Float?
-  createdAt    DateTime      @default(now())
-  updatedAt    DateTime      @updatedAt
-  user         User          @relation(fields: [userId], references: [id])
-  images       ReportImage[]
+  id            String         @id @db.Uuid
+  userId        String         @db.Uuid
+  title         String         @db.VarChar(150)
+  description   String         @db.VarChar(2000)
+  type          PollutionType
+  status        ReportStatus   @default(Submitted)
+  municipality  String         @db.VarChar(60)
+  address       String         @db.VarChar(255)
+  latitude      Float?
+  longitude     Float?
+  createdAt     DateTime       @default(now())
+  updatedAt     DateTime       @updatedAt
+  user          User           @relation(fields: [userId], references: [id])
+  images        ReportImage[]
+  statusChanges StatusChange[]
 
   @@index([status, createdAt])
   @@index([municipality])
@@ -71,6 +73,20 @@ model ReportImage {
   report     PollutionReport @relation(fields: [reportId], references: [id], onDelete: Cascade)
 
   @@index([reportId])
+}
+
+model StatusChange {
+  id          String          @id @db.Uuid
+  reportId    String          @db.Uuid
+  changedById String          @db.Uuid
+  fromStatus  ReportStatus
+  toStatus    ReportStatus
+  reason      String?         @db.VarChar(500)
+  createdAt   DateTime        @default(now())
+  report      PollutionReport @relation(fields: [reportId], references: [id], onDelete: Cascade)
+  changedBy   User            @relation(fields: [changedById], references: [id])
+
+  @@index([reportId, createdAt])
 }
 
 model ContactMessage {

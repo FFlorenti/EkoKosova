@@ -1,5 +1,6 @@
 import { isMunicipality } from '../constants/municipalities'
 import { REPORT_RULES } from '../constants/reporting'
+import type { LoginValues, SignUpValues } from '../types/auth'
 import type { ContactMessage } from '../types/contact'
 import { isPollutionType } from '../types/report'
 
@@ -89,6 +90,65 @@ export function validateContact(values: ContactMessage) {
 
   if (message.length < 10) {
     errors.message = 'Mesazhi duhet të ketë të paktën 10 karaktere.'
+  }
+
+  return errors
+}
+
+export function validatePassword(password: string) {
+  if (password.length < 8) return 'Fjalëkalimi duhet të ketë të paktën 8 karaktere.'
+  if (password.length > 72) return 'Fjalëkalimi mund të ketë deri në 72 karaktere.'
+  if (!/[a-z]/.test(password) || !/[A-Z]/.test(password)) {
+    return 'Fjalëkalimi duhet të përmbajë shkronja të mëdha dhe të vogla.'
+  }
+  if (!/\d/.test(password)) return 'Fjalëkalimi duhet të përmbajë të paktën një numër.'
+  if (!/[^A-Za-z0-9]/.test(password)) return 'Fjalëkalimi duhet të përmbajë të paktën një simbol.'
+  return undefined
+}
+
+export function validateSignUp(values: SignUpValues) {
+  const errors: FormErrors<SignUpValues> = {}
+  const name = values.name.trim()
+
+  if (name.length < 2) {
+    errors.name = 'Shkruani emrin dhe mbiemrin.'
+  }
+
+  if (!values.email.trim()) {
+    errors.email = 'Shkruani adresën e email-it.'
+  } else if (!EMAIL_PATTERN.test(values.email.trim())) {
+    errors.email = 'Adresa e email-it nuk është valide.'
+  }
+
+  const passwordError = validatePassword(values.password)
+  if (passwordError) {
+    errors.password = passwordError
+  }
+
+  if (!values.confirmPassword) {
+    errors.confirmPassword = 'Konfirmoni fjalëkalimin.'
+  } else if (values.confirmPassword !== values.password) {
+    errors.confirmPassword = 'Fjalëkalimet nuk përputhen.'
+  }
+
+  if (!values.acceptTerms) {
+    errors.acceptTerms = 'Duhet të pranoni kushtet e përdorimit.'
+  }
+
+  return errors
+}
+
+export function validateLogin(values: LoginValues) {
+  const errors: FormErrors<LoginValues> = {}
+
+  if (!values.email.trim()) {
+    errors.email = 'Shkruani adresën e email-it.'
+  } else if (!EMAIL_PATTERN.test(values.email.trim())) {
+    errors.email = 'Adresa e email-it nuk është valide.'
+  }
+
+  if (!values.password) {
+    errors.password = 'Shkruani fjalëkalimin.'
   }
 
   return errors

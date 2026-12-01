@@ -28,6 +28,10 @@ export function isLoggedIn(): boolean {
   return Boolean(localStorage.getItem(TOKEN_KEY))
 }
 
+export function saveToken(token: string) {
+  localStorage.setItem(TOKEN_KEY, token)
+}
+
 export async function request<T>(path: string, options: RequestInit = {}): Promise<T> {
   const headers = new Headers(options.headers)
   headers.set('Accept', 'application/json')

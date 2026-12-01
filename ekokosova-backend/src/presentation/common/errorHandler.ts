@@ -5,6 +5,7 @@ import {
   ForbiddenError,
   ImageUploadError,
   NotFoundError,
+  UnauthorizedError,
   ValidationError,
 } from '../../domain/common/errors'
 
@@ -19,6 +20,8 @@ export function errorHandler(error: unknown, _req: Request, res: Response, _next
     res.status(400).json({ message: error.message })
   } else if (error instanceof MulterError) {
     res.status(400).json({ message: UPLOAD_MESSAGES[error.code] ?? 'Ngarkimi i fotografive nuk u pranua.' })
+  } else if (error instanceof UnauthorizedError) {
+    res.status(401).json({ message: error.message })
   } else if (error instanceof ForbiddenError) {
     res.status(403).json({ message: error.message })
   } else if (error instanceof NotFoundError) {

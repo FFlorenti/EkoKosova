@@ -3,6 +3,7 @@ import express from 'express'
 import helmet from 'helmet'
 import type { Container } from './container'
 import { config } from './infrastructure/common/config'
+import { authRoutes } from './presentation/common/auth.routes'
 import { contactRoutes } from './presentation/common/contact.routes'
 import { errorHandler } from './presentation/common/errorHandler'
 import { reportsRoutes } from './presentation/raportimi/reports.routes'
@@ -24,6 +25,7 @@ export function createApp(container: Container) {
 
   app.use('/api/reports', reportsRoutes(container.reportsController, container.tokenService))
   app.use('/api/contact', contactRoutes(container.contactController))
+  app.use('/api/auth', authRoutes(container.authController))
 
   app.use((_req, res) => {
     res.status(404).json({ message: 'Rruga nuk u gjet.' })

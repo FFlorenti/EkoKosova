@@ -6,5 +6,6 @@ export interface AuthUser {
 }
 
 export interface ITokenService {
+  sign(user: AuthUser): string
   verify(token: string): AuthUser | null
 }

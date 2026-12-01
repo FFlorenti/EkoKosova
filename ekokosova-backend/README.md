@@ -34,6 +34,8 @@ Fotografitë ruhen në Cloudinary nëse është vendosur `CLOUDINARY_URL`, përn
 | PUT    | `/api/reports/:id`  | JWT  | Ndryshon titullin/përshkrimin – vetëm pronari dhe vetëm kur statusi është `Submitted`    |
 | DELETE | `/api/reports/:id`  | JWT  | Fshin raportin – vetëm pronari dhe vetëm kur statusi është `Submitted`                   |
 | POST   | `/api/contact`      | –    | Mesazh kontakti (JSON): `name`, `email`, `subject`, `message`                            |
+| POST   | `/api/auth/register`| –    | Regjistrim (JSON): `name`, `email`, `password` (≥ 8 karaktere, shkronjë e madhe dhe e vogël, numër, simbol). Kthen `{ token, user }` |
+| POST   | `/api/auth/login`   | –    | Kyçje (JSON): `email`, `password`. Kthen `{ token, user }` ose 401 për kredenciale të gabuara |
 
 Gabimet kthehen si `{ "message": "..." }` me kodet 400, 401, 403, 404, 409, 502 ose 500.
 

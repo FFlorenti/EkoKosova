@@ -14,3 +14,5 @@ export class ForbiddenError extends DomainError {}
 export class ConflictError extends DomainError {}
 
 export class ImageUploadError extends DomainError {}
+
+export class UnauthorizedError extends DomainError {}

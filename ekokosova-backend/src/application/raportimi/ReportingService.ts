@@ -17,7 +17,7 @@ import type { IReportingService } from './IReportingService'
 import type { IReportQuery } from './IReportQuery'
 import type { IReportRepository } from './IReportRepository'
 import { toReportDto, type ReportDto } from './ReportDto'
-import type { ReportFilter } from './ReportFilter'
+import type { ReportFilter, ReportQueryFilter } from './ReportFilter'
 import type { SubmitReportCommand, UploadedImage } from './SubmitReportCommand'
 
 const PUBLIC_STATUSES: ReportStatus[] = ['Verified', 'Resolved']
@@ -107,6 +107,10 @@ export class ReportingService implements IReportingService, IReportQuery {
   getById(id: string): Promise<PollutionReport | null> {
     checkId(id)
     return this.reports.getById(id)
+  }
+
+  query(filter: ReportQueryFilter): Promise<PollutionReport[]> {
+    return this.reports.query(filter)
   }
 
   async getOwnerId(id: string): Promise<string> {

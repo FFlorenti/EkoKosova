@@ -29,6 +29,9 @@ export function Navbar() {
         </ul>
 
         <div className="flex items-center gap-2">
+          <Link to="/regjistrohu" className="btn-secondary hidden sm:inline-flex">
+            Kyçu
+          </Link>
           <Link to={REPORT_NEW_PATH} className="btn-primary hidden sm:inline-flex">
             <Icon name="send" className="size-4" />
             Raporto ndotje
@@ -62,6 +65,11 @@ export function Navbar() {
               </li>
             ))}
             <li className="pt-2 sm:hidden">
+              <Link to="/regjistrohu" onClick={closeMenu} className="btn-secondary w-full">
+                Kyçu
+              </Link>
+            </li>
+            <li className="sm:hidden">
               <Link to={REPORT_NEW_PATH} onClick={closeMenu} className="btn-primary w-full">
                 <Icon name="send" className="size-4" />
                 Raporto ndotje

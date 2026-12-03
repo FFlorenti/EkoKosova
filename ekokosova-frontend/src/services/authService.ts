@@ -1,5 +1,5 @@
 import type { AuthResponse, LoginValues } from '../types/auth'
-import { request, saveToken } from './api'
+import { clearSession, request, saveSession } from './api'
 
 async function authenticate(path: string, body: object) {
   const result = await request<AuthResponse>(path, {
@@ -7,7 +7,7 @@ async function authenticate(path: string, body: object) {
     headers: { 'Content-Type': 'application/json' },
     body: JSON.stringify(body),
   })
-  saveToken(result.token)
+  saveSession(result.token, result.user)
   return result
 }
 
@@ -17,4 +17,8 @@ export function register(values: { name: string; email: string; password: string
 
 export function login(values: LoginValues) {
   return authenticate('/auth/login', values)
+}
+
+export function logout() {
+  clearSession()
 }

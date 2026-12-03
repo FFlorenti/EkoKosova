@@ -1,8 +1,9 @@
 import { useState, type FormEvent } from 'react'
-import { Link, useNavigate } from 'react-router'
+import { Link, Navigate, useNavigate } from 'react-router'
 import { Alert } from '../components/ui/Alert'
 import { FormField } from '../components/ui/FormField'
 import { Icon } from '../components/ui/Icon'
+import { useSession } from '../hooks/useSession'
 import { Spinner } from '../components/ui/Spinner'
 import { errorMessage } from '../services/api'
 import { login } from '../services/authService'
@@ -18,6 +19,7 @@ export default function Kycu() {
   const [sending, setSending] = useState(false)
   const [sendError, setSendError] = useState('')
   const navigate = useNavigate()
+  const user = useSession()
 
   function updateField(field: keyof LoginValues, value: string) {
     setValues((current) => ({ ...current, [field]: value }))
@@ -46,6 +48,10 @@ export default function Kycu() {
       setValues((current) => ({ ...current, password: '' }))
       setSending(false)
     }
+  }
+
+  if (user) {
+    return <Navigate to="/" replace />
   }
 
   return (

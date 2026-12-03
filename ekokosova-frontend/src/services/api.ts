@@ -1,5 +1,8 @@
 const API_URL = (import.meta.env.VITE_API_URL || '/api').replace(/\/+$/, '')
+import type { SessionUser } from '../types/auth'
+
 const TOKEN_KEY = 'ekokosova_token'
+const USER_KEY = 'ekokosova_user'
 
 const SERVER_DOWN = 'Serveri nuk mund të kontaktohet për momentin. Ju lutemi provoni përsëri më vonë.'
 
@@ -28,8 +31,46 @@ export function isLoggedIn(): boolean {
   return Boolean(localStorage.getItem(TOKEN_KEY))
 }
 
-export function saveToken(token: string) {
+const listeners = new Set<() => void>()
+let cachedRaw: string | null = null
+let cachedUser: SessionUser | null = null
+
+function notify() {
+  listeners.forEach((listener) => listener())
+}
+
+export function saveSession(token: string, user: SessionUser) {
   localStorage.setItem(TOKEN_KEY, token)
+  localStorage.setItem(USER_KEY, JSON.stringify(user))
+  notify()
+}
+
+export function clearSession() {
+  localStorage.removeItem(TOKEN_KEY)
+  localStorage.removeItem(USER_KEY)
+  notify()
+}
+
+export function getSessionUser(): SessionUser | null {
+  const raw = isLoggedIn() ? localStorage.getItem(USER_KEY) : null
+  if (raw !== cachedRaw) {
+    cachedRaw = raw
+    try {
+      cachedUser = raw ? (JSON.parse(raw) as SessionUser) : null
+    } catch {
+      cachedUser = null
+    }
+  }
+  return cachedUser
+}
+
+export function subscribeSession(listener: () => void) {
+  listeners.add(listener)
+  window.addEventListener('storage', listener)
+  return () => {
+    listeners.delete(listener)
+    window.removeEventListener('storage', listener)
+  }
 }
 
 export async function request<T>(path: string, options: RequestInit = {}): Promise<T> {
@@ -52,6 +93,9 @@ export async function request<T>(path: string, options: RequestInit = {}): Promi
   const data = await response.json().catch(() => null)
 
   if (!response.ok) {
+    if (response.status === 401 && token) {
+      clearSession()
+    }
     const message = data?.message ?? MESSAGES[response.status] ?? 'Ndodhi një gabim në server. Provoni përsëri.'
     throw new ApiError(response.status, message)
   }

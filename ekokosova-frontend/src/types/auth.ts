@@ -11,12 +11,14 @@ export interface LoginValues {
   password: string
 }
 
+export interface SessionUser {
+  id: string
+  name: string
+  email: string
+  role: 'User' | 'Admin'
+}
+
 export interface AuthResponse {
   token: string
-  user: {
-    id: string
-    name: string
-    email: string
-    role: 'User' | 'Admin'
-  }
+  user: SessionUser
 }

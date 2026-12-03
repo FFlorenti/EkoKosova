@@ -1,5 +1,7 @@
 import { useState } from 'react'
-import { Link, NavLink } from 'react-router'
+import { Link, NavLink, useNavigate } from 'react-router'
+import { useSession } from '../../hooks/useSession'
+import { logout } from '../../services/authService'
 import { Icon } from '../ui/Icon'
 import { Logo } from './Logo'
 import { NAV_LINKS, REPORT_NEW_PATH } from './navigation'
@@ -12,6 +14,14 @@ const linkClass = ({ isActive }: { isActive: boolean }) =>
 export function Navbar() {
   const [open, setOpen] = useState(false)
   const closeMenu = () => setOpen(false)
+  const user = useSession()
+  const navigate = useNavigate()
+
+  function handleLogout() {
+    closeMenu()
+    logout()
+    navigate('/', { replace: true })
+  }
 
   return (
     <header className="sticky top-0 z-40 border-b border-line bg-white/95 backdrop-blur">
@@ -29,9 +39,20 @@ export function Navbar() {
         </ul>
 
         <div className="flex items-center gap-2">
-          <Link to="/regjistrohu" className="btn-secondary hidden sm:inline-flex">
-            Kyçu
-          </Link>
+          {user ? (
+            <>
+              <span className="hidden max-w-40 truncate text-sm font-medium text-ink lg:inline" title={user.email}>
+                {user.name}
+              </span>
+              <button type="button" onClick={handleLogout} className="btn-secondary hidden sm:inline-flex">
+                Çkyçu
+              </button>
+            </>
+          ) : (
+            <Link to="/regjistrohu" className="btn-secondary hidden sm:inline-flex">
+              Kyçu
+            </Link>
+          )}
           <Link to={REPORT_NEW_PATH} className="btn-primary hidden sm:inline-flex">
             <Icon name="send" className="size-4" />
             Raporto ndotje
@@ -64,10 +85,17 @@ export function Navbar() {
                 </NavLink>
               </li>
             ))}
+            {user && <li className="truncate px-3 pt-2 text-sm text-muted">{user.name}</li>}
             <li className="pt-2 sm:hidden">
-              <Link to="/regjistrohu" onClick={closeMenu} className="btn-secondary w-full">
-                Kyçu
-              </Link>
+              {user ? (
+                <button type="button" onClick={handleLogout} className="btn-secondary w-full">
+                  Çkyçu
+                </button>
+              ) : (
+                <Link to="/regjistrohu" onClick={closeMenu} className="btn-secondary w-full">
+                  Kyçu
+                </Link>
+              )}
             </li>
             <li className="sm:hidden">
               <Link to={REPORT_NEW_PATH} onClick={closeMenu} className="btn-primary w-full">

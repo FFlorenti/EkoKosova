@@ -41,9 +41,13 @@ export function Navbar() {
         <div className="flex items-center gap-2">
           {user ? (
             <>
-              <span className="hidden max-w-40 truncate text-sm font-medium text-ink lg:inline" title={user.email}>
+              <Link
+                to="/paneli"
+                className="hidden max-w-40 truncate rounded-lg px-3 py-2 text-sm font-medium text-ink/80 transition-colors hover:bg-brand-50 hover:text-brand-800 lg:inline"
+                title={user.email}
+              >
                 {user.name}
-              </span>
+              </Link>
               <button type="button" onClick={handleLogout} className="btn-secondary hidden sm:inline-flex">
                 Çkyçu
               </button>
@@ -85,7 +89,13 @@ export function Navbar() {
                 </NavLink>
               </li>
             ))}
-            {user && <li className="truncate px-3 pt-2 text-sm text-muted">{user.name}</li>}
+            {user && (
+              <li>
+                <NavLink to="/paneli" onClick={closeMenu} className={(state) => `${linkClass(state)} block truncate`}>
+                  Paneli · {user.name}
+                </NavLink>
+              </li>
+            )}
             <li className="pt-2 sm:hidden">
               {user ? (
                 <button type="button" onClick={handleLogout} className="btn-secondary w-full">

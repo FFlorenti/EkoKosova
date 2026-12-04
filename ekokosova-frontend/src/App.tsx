@@ -4,6 +4,7 @@ import Ballina from './pages/Ballina'
 import Kontakto from './pages/Kontakto'
 import Kycu from './pages/Kycu'
 import NotFound from './pages/NotFound'
+import Paneli from './pages/Paneli'
 import RaportetEMia from './pages/raportimi/RaportetEMia'
 import Raportimet from './pages/raportimi/Raportimet'
 import RaportoNdotje from './pages/raportimi/RaportoNdotje'
@@ -21,6 +22,7 @@ export default function App() {
           <Route path="kontakto" element={<Kontakto />} />
           <Route path="regjistrohu" element={<Regjistrohu />} />
           <Route path="kycu" element={<Kycu />} />
+          <Route path="paneli" element={<Paneli />} />
           <Route path="*" element={<NotFound />} />
         </Route>
       </Routes>

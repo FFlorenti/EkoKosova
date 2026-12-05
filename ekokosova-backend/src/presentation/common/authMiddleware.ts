@@ -17,6 +17,14 @@ export function requireAuth(tokens: ITokenService) {
   }
 }
 
+export function requireAdmin(_req: Request, res: Response, next: NextFunction) {
+  if (currentUser(res).role !== 'Admin') {
+    res.status(403).json({ message: 'Vetëm administratorët kanë qasje këtu.' })
+    return
+  }
+  next()
+}
+
 export function currentUser(res: Response): AuthUser {
   return res.locals.user as AuthUser
 }

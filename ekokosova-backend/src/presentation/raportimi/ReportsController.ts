@@ -1,9 +1,8 @@
 import type { Request, Response } from 'express'
 import type { IReportingService } from '../../application/raportimi/IReportingService'
 import { ValidationError } from '../../domain/common/errors'
-import { isMunicipality } from '../../domain/raportimi/municipalities'
-import { isPollutionType } from '../../domain/raportimi/PollutionType'
 import { currentUser } from '../common/authMiddleware'
+import { parseReportFilter } from '../common/queryParams'
 
 export class ReportsController {
   private reporting: IReportingService
@@ -13,23 +12,7 @@ export class ReportsController {
   }
 
   getPublic = async (req: Request, res: Response) => {
-    const { municipality, type, page, pageSize } = req.query
-
-    if (municipality !== undefined && !isMunicipality(municipality)) {
-      throw new ValidationError('Komuna nuk është valide.')
-    }
-    if (type !== undefined && !isPollutionType(type)) {
-      throw new ValidationError('Lloji i ndotjes nuk është valid.')
-    }
-
-    const reports = await this.reporting.getPublic({
-      municipality,
-      type,
-      page: toInteger(page, 1),
-      pageSize: toInteger(pageSize, 12),
-    })
-
-    res.json(reports)
+    res.json(await this.reporting.getPublic(parseReportFilter(req.query)))
   }
 
   getMine = async (_req: Request, res: Response) => {
@@ -77,15 +60,6 @@ export class ReportsController {
     await this.reporting.remove(String(req.params.id), currentUser(res).id)
     res.status(204).end()
   }
-}
-
-function toInteger(value: unknown, fallback: number) {
-  if (value === undefined) return fallback
-  const number = Number(value)
-  if (!Number.isInteger(number)) {
-    throw new ValidationError('page dhe pageSize duhet të jenë numra të plotë.')
-  }
-  return number
 }
 
 function toNumberOrNull(value: unknown) {

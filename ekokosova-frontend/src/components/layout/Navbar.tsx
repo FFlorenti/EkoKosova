@@ -5,6 +5,7 @@ import { logout } from '../../services/authService'
 import { Icon } from '../ui/Icon'
 import { Logo } from './Logo'
 import { NAV_LINKS, REPORT_NEW_PATH, REVIEW_LINK } from './navigation'
+import { NotificationBell } from './NotificationBell'
 
 const linkClass = ({ isActive }: { isActive: boolean }) =>
   `rounded-lg px-3 py-2 text-sm font-medium whitespace-nowrap transition-colors ${
@@ -42,6 +43,7 @@ export function Navbar() {
         <div className="flex items-center gap-2">
           {user ? (
             <>
+              <NotificationBell key={user.id} userId={user.id} />
               <NavLink to="/paneli" className="btn-secondary hidden whitespace-nowrap sm:inline-flex" title={user.email}>
                 Dashboard
               </NavLink>

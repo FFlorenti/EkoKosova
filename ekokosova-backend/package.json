@@ -12,6 +12,7 @@
     "db:migrate": "prisma migrate dev",
     "db:deploy": "prisma migrate deploy",
     "dev:token": "tsx scripts/dev-token.ts",
+    "make:admin": "tsx scripts/make-admin.ts",
     "postinstall": "prisma generate"
   },
   "type": "commonjs",

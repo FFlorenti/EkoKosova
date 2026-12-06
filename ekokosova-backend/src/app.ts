@@ -7,6 +7,7 @@ import { authRoutes } from './presentation/common/auth.routes'
 import { contactRoutes } from './presentation/common/contact.routes'
 import { errorHandler } from './presentation/common/errorHandler'
 import { reportsRoutes } from './presentation/raportimi/reports.routes'
+import { reviewRoutes } from './presentation/shqyrtimi/review.routes'
 
 export function createApp(container: Container) {
   const app = express()
@@ -24,6 +25,7 @@ export function createApp(container: Container) {
   })
 
   app.use('/api/reports', reportsRoutes(container.reportsController, container.tokenService))
+  app.use('/api/review', reviewRoutes(container.reviewController, container.tokenService))
   app.use('/api/contact', contactRoutes(container.contactController))
   app.use('/api/auth', authRoutes(container.authController))
 

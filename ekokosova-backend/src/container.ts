@@ -2,6 +2,7 @@ import { AuthService } from './application/common/AuthService'
 import { ContactService } from './application/common/ContactService'
 import type { IImageStorage } from './application/raportimi/IImageStorage'
 import { ReportingService } from './application/raportimi/ReportingService'
+import { ReviewService } from './application/shqyrtimi/ReviewService'
 import { BcryptPasswordHasher } from './infrastructure/common/BcryptPasswordHasher'
 import { config } from './infrastructure/common/config'
 import { JwtTokenService } from './infrastructure/common/JwtTokenService'
@@ -12,9 +13,11 @@ import { PrismaUserRepository } from './infrastructure/common/PrismaUserReposito
 import { CloudinaryImageStorage } from './infrastructure/raportimi/CloudinaryImageStorage'
 import { LocalImageStorage } from './infrastructure/raportimi/LocalImageStorage'
 import { PrismaReportRepository } from './infrastructure/raportimi/PrismaReportRepository'
+import { PrismaReviewRepository } from './infrastructure/shqyrtimi/PrismaReviewRepository'
 import { AuthController } from './presentation/common/AuthController'
 import { ContactController } from './presentation/common/ContactController'
 import { ReportsController } from './presentation/raportimi/ReportsController'
+import { ReviewController } from './presentation/shqyrtimi/ReviewController'
 
 export function createContainer() {
   const db = createPrismaClient()
@@ -31,6 +34,8 @@ export function createContainer() {
     new PrismaUserQuery(db),
   )
 
+  const reviewService = new ReviewService(reportingService, new PrismaReviewRepository(db), new PrismaUserQuery(db))
+
   const contactService = new ContactService(new PrismaContactRepository(db))
 
   const authService = new AuthService(new PrismaUserRepository(db), new BcryptPasswordHasher(), tokenService)
@@ -41,6 +46,7 @@ export function createContainer() {
     reportingService,
     reportQuery: reportingService,
     reportsController: new ReportsController(reportingService),
+    reviewController: new ReviewController(reviewService),
     contactController: new ContactController(contactService),
     authController: new AuthController(authService),
     usesLocalImages: !config.cloudinaryUrl,

@@ -45,6 +45,12 @@ export function saveSession(token: string, user: SessionUser) {
   notify()
 }
 
+export function updateSessionUser(user: SessionUser) {
+  if (!isLoggedIn()) return
+  localStorage.setItem(USER_KEY, JSON.stringify(user))
+  notify()
+}
+
 export function clearSession() {
   localStorage.removeItem(TOKEN_KEY)
   localStorage.removeItem(USER_KEY)

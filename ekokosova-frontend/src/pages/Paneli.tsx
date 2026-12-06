@@ -48,10 +48,15 @@ function UserPaneli() {
         title={firstName ? `Mirë se vini, ${firstName}` : 'Paneli juaj'}
         description="Një pasqyrë e shpejtë e raporteve që keni dërguar dhe e statusit të tyre."
         actions={
-          <Link to={REPORT_NEW_PATH} className="btn-primary">
-            <Icon name="send" className="size-4" />
-            Raporto ndotje
-          </Link>
+          <>
+            <Link to="/profili" className="btn-secondary">
+              Profili im
+            </Link>
+            <Link to={REPORT_NEW_PATH} className="btn-primary">
+              <Icon name="send" className="size-4" />
+              Raporto ndotje
+            </Link>
+          </>
         }
       />
 

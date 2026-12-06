@@ -5,6 +5,7 @@ import Kontakto from './pages/Kontakto'
 import Kycu from './pages/Kycu'
 import NotFound from './pages/NotFound'
 import Paneli from './pages/Paneli'
+import Profili from './pages/Profili'
 import RaportetEMia from './pages/raportimi/RaportetEMia'
 import Raportimet from './pages/raportimi/Raportimet'
 import RaportoNdotje from './pages/raportimi/RaportoNdotje'
@@ -28,6 +29,7 @@ export default function App() {
           <Route path="regjistrohu" element={<Regjistrohu />} />
           <Route path="kycu" element={<Kycu />} />
           <Route path="paneli" element={<Paneli />} />
+          <Route path="profili" element={<Profili />} />
           <Route path="shqyrtimi" element={<Shqyrtimi />} />
           <Route path="*" element={<NotFound />} />
         </Route>

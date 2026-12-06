@@ -1,6 +1,6 @@
 import { isMunicipality } from '../constants/municipalities'
 import { REPORT_RULES } from '../constants/reporting'
-import type { LoginValues, SignUpValues } from '../types/auth'
+import type { LoginValues, PasswordChangeValues, SignUpValues } from '../types/auth'
 import type { ContactMessage } from '../types/contact'
 import { isPollutionType } from '../types/report'
 
@@ -159,6 +159,36 @@ export function validateLogin(values: LoginValues) {
 
   if (!values.password) {
     errors.password = 'Shkruani fjalëkalimin.'
+  }
+
+  return errors
+}
+
+export function validateName(name: string) {
+  const trimmed = name.trim()
+  if (trimmed.length < 2) return 'Shkruani emrin dhe mbiemrin.'
+  if (trimmed.length > 100) return 'Emri mund të ketë deri në 100 karaktere.'
+  return undefined
+}
+
+export function validatePasswordChange(values: PasswordChangeValues) {
+  const errors: FormErrors<PasswordChangeValues> = {}
+
+  if (!values.currentPassword) {
+    errors.currentPassword = 'Shkruani fjalëkalimin aktual.'
+  }
+
+  const passwordError = validatePassword(values.newPassword)
+  if (passwordError) {
+    errors.newPassword = passwordError
+  } else if (values.newPassword === values.currentPassword) {
+    errors.newPassword = 'Fjalëkalimi i ri duhet të jetë ndryshe nga ai aktual.'
+  }
+
+  if (!values.confirmPassword) {
+    errors.confirmPassword = 'Konfirmoni fjalëkalimin e ri.'
+  } else if (values.confirmPassword !== values.newPassword) {
+    errors.confirmPassword = 'Fjalëkalimet nuk përputhen.'
   }
 
   return errors

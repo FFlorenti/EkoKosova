@@ -11,6 +11,12 @@ export interface LoginValues {
   password: string
 }
 
+export interface PasswordChangeValues {
+  currentPassword: string
+  newPassword: string
+  confirmPassword: string
+}
+
 export interface SessionUser {
   id: string
   name: string

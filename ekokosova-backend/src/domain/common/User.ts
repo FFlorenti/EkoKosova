@@ -16,6 +16,14 @@ export function normalizeEmail(email: string): string {
   return email.trim().toLowerCase()
 }
 
+export function validateName(name: string): string {
+  const trimmed = name?.trim() ?? ''
+  if (trimmed.length < 2 || trimmed.length > 100) {
+    throw new ValidationError('Emri duhet të ketë 2–100 karaktere.')
+  }
+  return trimmed
+}
+
 export function validatePassword(password: string): void {
   if (password.length < PASSWORD_MIN_LENGTH) {
     throw new ValidationError(`Fjalëkalimi duhet të ketë të paktën ${PASSWORD_MIN_LENGTH} karaktere.`)
@@ -62,13 +70,10 @@ export class User {
   }
 
   static validateRegistration(input: RegisterUserInput): RegisterUserInput {
-    const name = input.name?.trim() ?? ''
+    const name = validateName(input.name)
     const email = normalizeEmail(input.email ?? '')
     const password = input.password ?? ''
 
-    if (name.length < 2 || name.length > 100) {
-      throw new ValidationError('Emri duhet të ketë 2–100 karaktere.')
-    }
     if (!EMAIL_PATTERN.test(email) || email.length > 254) {
       throw new ValidationError('Adresa e email-it nuk është valide.')
     }

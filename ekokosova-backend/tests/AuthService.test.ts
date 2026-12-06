@@ -11,8 +11,17 @@ class FakeUsers implements IUserRepository {
   async findByEmail(email: string) {
     return this.saved.find((user) => user.email === email) ?? null
   }
+  async findById(id: string) {
+    return this.saved.find((user) => user.id === id) ?? null
+  }
   async add(user: User) {
     this.saved.push(user)
+  }
+  async updateName(id: string, name: string) {
+    this.saved = this.saved.map((user) => (user.id === id ? new User({ ...user, name }) : user))
+  }
+  async updatePassword(id: string, passwordHash: string) {
+    this.saved = this.saved.map((user) => (user.id === id ? new User({ ...user, passwordHash }) : user))
   }
 }
 
@@ -109,5 +118,73 @@ describe('AuthService.login', () => {
     )
 
     await expect(service.login({ email: VALID.email, password: VALID.password })).rejects.toThrow(ForbiddenError)
+  })
+})
+
+describe('AuthService.updateName', () => {
+  it('ndryshon emrin e përdoruesit', async () => {
+    const { users, service } = setup()
+    const { user } = await service.register(VALID)
+
+    const updated = await service.updateName(user.id, '  Arta K.  ')
+
+    expect(updated).toEqual({ ...user, name: 'Arta K.' })
+    expect(users.saved[0].name).toBe('Arta K.')
+  })
+
+  it('refuzon emrin shumë të shkurtër', async () => {
+    const { service } = setup()
+    const { user } = await service.register(VALID)
+
+    await expect(service.updateName(user.id, 'A')).rejects.toThrow(ValidationError)
+  })
+
+  it('refuzon përdoruesin që nuk ekziston', async () => {
+    const { service } = setup()
+    await expect(service.updateName('nuk-ekziston', 'Arta')).rejects.toThrow(UnauthorizedError)
+  })
+})
+
+describe('AuthService.changePassword', () => {
+  it('ruan hash-in e ri dhe kyçja funksionon me fjalëkalimin e ri', async () => {
+    const { users, service } = setup()
+    const { user } = await service.register(VALID)
+    const oldHash = users.saved[0].passwordHash
+
+    await service.changePassword(user.id, { currentPassword: VALID.password, newPassword: 'Lumi#Ibri2027' })
+
+    expect(users.saved[0].passwordHash).not.toBe(oldHash)
+    expect(users.saved[0].passwordHash).toMatch(/^\$2[aby]\$/)
+    await expect(service.login({ email: VALID.email, password: 'Lumi#Ibri2027' })).resolves.toBeDefined()
+    await expect(service.login({ email: VALID.email, password: VALID.password })).rejects.toThrow(UnauthorizedError)
+  })
+
+  it('refuzon fjalëkalimin aktual të gabuar', async () => {
+    const { users, service } = setup()
+    const { user } = await service.register(VALID)
+    const oldHash = users.saved[0].passwordHash
+
+    await expect(
+      service.changePassword(user.id, { currentPassword: 'Gabim#2026', newPassword: 'Lumi#Ibri2027' }),
+    ).rejects.toThrow(new ValidationError('Fjalëkalimi aktual është i gabuar.'))
+    expect(users.saved[0].passwordHash).toBe(oldHash)
+  })
+
+  it('refuzon fjalëkalimin e ri të dobët', async () => {
+    const { service } = setup()
+    const { user } = await service.register(VALID)
+
+    await expect(
+      service.changePassword(user.id, { currentPassword: VALID.password, newPassword: 'lumi2027' }),
+    ).rejects.toThrow(ValidationError)
+  })
+
+  it('refuzon fjalëkalimin e ri të njëjtë me atë aktual', async () => {
+    const { service } = setup()
+    const { user } = await service.register(VALID)
+
+    await expect(
+      service.changePassword(user.id, { currentPassword: VALID.password, newPassword: VALID.password }),
+    ).rejects.toThrow(ValidationError)
   })
 })

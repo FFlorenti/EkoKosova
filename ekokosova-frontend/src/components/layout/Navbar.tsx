@@ -44,6 +44,16 @@ export function Navbar() {
           {user ? (
             <>
               <NotificationBell key={user.id} userId={user.id} />
+              <NavLink
+                to="/profili"
+                aria-label="Profili im"
+                title="Profili im"
+                className={({ isActive }) =>
+                  `rounded-lg p-2 transition-colors hover:bg-brand-50 ${isActive ? 'bg-brand-50 text-brand-800' : 'text-ink'}`
+                }
+              >
+                <Icon name="user" className="size-5" />
+              </NavLink>
               <NavLink to="/paneli" className="btn-secondary hidden whitespace-nowrap sm:inline-flex" title={user.email}>
                 Dashboard
               </NavLink>

@@ -1,16 +1,12 @@
 import { useEffect, useState } from 'react'
-import { getNotifications } from '../services/notificationService'
+import { getNotifications, onLastSeenChange, readLastSeen, saveLastSeen } from '../services/notificationService'
 import type { Notification } from '../types/notification'
 
 const REFRESH_MS = 60_000
 
-function seenKey(userId: string) {
-  return `ekokosova_notifications_seen_${userId}`
-}
-
 export function useNotifications(userId: string) {
   const [notifications, setNotifications] = useState<Notification[]>([])
-  const [lastSeen, setLastSeen] = useState(() => localStorage.getItem(seenKey(userId)) ?? '')
+  const [lastSeen, setLastSeen] = useState(() => readLastSeen(userId))
 
   useEffect(() => {
     const controller = new AbortController()
@@ -22,10 +18,12 @@ export function useNotifications(userId: string) {
 
     load()
     const timer = window.setInterval(load, REFRESH_MS)
+    const stopListening = onLastSeenChange(() => setLastSeen(readLastSeen(userId)))
 
     return () => {
       controller.abort()
       window.clearInterval(timer)
+      stopListening()
     }
   }, [userId])
 
@@ -33,9 +31,7 @@ export function useNotifications(userId: string) {
 
   function markAllSeen() {
     if (notifications.length === 0) return
-    const newest = notifications[0].createdAt
-    localStorage.setItem(seenKey(userId), newest)
-    setLastSeen(newest)
+    saveLastSeen(userId, notifications[0].createdAt)
   }
 
   return { notifications, unread, lastSeen, markAllSeen }

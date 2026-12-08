@@ -89,6 +89,15 @@ export function NotificationBell({ userId }: { userId: string }) {
               ))}
             </ul>
           )}
+
+          <Link
+            to="/njoftimet"
+            onClick={() => setOpen(false)}
+            className="flex items-center justify-center gap-1 border-t border-line px-4 py-3 text-sm font-semibold text-brand-700 hover:bg-surface hover:text-brand-800"
+          >
+            Shiko të gjitha
+            <Icon name="arrowRight" className="size-4" />
+          </Link>
         </div>
       )}
     </div>

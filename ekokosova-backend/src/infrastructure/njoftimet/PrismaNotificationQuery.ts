@@ -9,12 +9,13 @@ export class PrismaNotificationQuery implements INotificationQuery {
     this.db = db
   }
 
-  async getForUser(userId: string, limit: number): Promise<NotificationDto[]> {
+  async getForUser(userId: string, skip: number, take: number): Promise<NotificationDto[]> {
     const rows = await this.db.statusChange.findMany({
       where: { report: { userId }, changedById: { not: userId } },
       include: { report: { select: { title: true } } },
-      orderBy: { createdAt: 'desc' },
-      take: limit,
+      orderBy: [{ createdAt: 'desc' }, { id: 'desc' }],
+      skip,
+      take,
     })
 
     return rows.map((row) => ({

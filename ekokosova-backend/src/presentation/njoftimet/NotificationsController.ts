@@ -9,7 +9,14 @@ export class NotificationsController {
     this.notifications = notifications
   }
 
-  getMine = async (_req: Request, res: Response) => {
-    res.json(await this.notifications.getForUser(currentUser(res).id))
+  getMine = async (req: Request, res: Response) => {
+    const { page, pageSize } = req.query
+    res.json(
+      await this.notifications.getForUser(
+        currentUser(res).id,
+        page === undefined ? undefined : Number(page),
+        pageSize === undefined ? undefined : Number(pageSize),
+      ),
+    )
   }
 }

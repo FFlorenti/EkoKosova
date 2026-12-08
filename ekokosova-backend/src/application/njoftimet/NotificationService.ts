@@ -1,3 +1,4 @@
+import { ValidationError } from '../../domain/common/errors'
 import type { INotificationQuery } from './INotificationQuery'
 import type { NotificationDto } from './NotificationDto'
 
@@ -10,7 +11,13 @@ export class NotificationService {
     this.notifications = notifications
   }
 
-  getForUser(userId: string): Promise<NotificationDto[]> {
-    return this.notifications.getForUser(userId, NOTIFICATION_LIMIT)
+  getForUser(userId: string, page = 1, pageSize = NOTIFICATION_LIMIT): Promise<NotificationDto[]> {
+    if (!Number.isInteger(page) || page < 1) {
+      throw new ValidationError('page duhet të jetë 1 ose më shumë.')
+    }
+    if (!Number.isInteger(pageSize) || pageSize < 1 || pageSize > 100) {
+      throw new ValidationError('pageSize duhet të jetë mes 1 dhe 100.')
+    }
+    return this.notifications.getForUser(userId, (page - 1) * pageSize, pageSize)
   }
 }

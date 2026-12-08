@@ -5,6 +5,7 @@ import { DeleteReportDialog } from '../../components/reports/DeleteReportDialog'
 import { EditReportDialog } from '../../components/reports/EditReportDialog'
 import { ReportCard, ReportCardSkeleton } from '../../components/reports/ReportCard'
 import { ReportDetailsDialog } from '../../components/reports/ReportDetailsDialog'
+import { StatusHistory } from '../../components/reports/StatusHistory'
 import { EmptyState } from '../../components/ui/EmptyState'
 import { Icon } from '../../components/ui/Icon'
 import { PageHeader } from '../../components/ui/PageHeader'
@@ -112,7 +113,9 @@ export default function RaportetEMia() {
         )}
       </section>
 
-      <ReportDetailsDialog report={openedReport} onClose={() => setOpenedReport(null)} />
+      <ReportDetailsDialog report={openedReport} onClose={() => setOpenedReport(null)}>
+        {openedReport && <StatusHistory key={openedReport.id} reportId={openedReport.id} />}
+      </ReportDetailsDialog>
 
       {editedReport && (
         <EditReportDialog

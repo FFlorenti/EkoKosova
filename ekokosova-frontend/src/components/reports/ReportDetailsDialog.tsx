@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from 'react'
+import { useEffect, useRef, useState, type ReactNode } from 'react'
 import { REPORT_STATUS_INFO } from '../../constants/reporting'
 import type { ReportDto } from '../../types/report'
 import { formatDate, mapUrl } from '../../utils/format'
@@ -8,9 +8,10 @@ import { StatusBadge, TypeBadge } from './badges'
 interface ReportDetailsDialogProps {
   report: ReportDto | null
   onClose: () => void
+  children?: ReactNode
 }
 
-export function ReportDetailsDialog({ report, onClose }: ReportDetailsDialogProps) {
+export function ReportDetailsDialog({ report, onClose, children }: ReportDetailsDialogProps) {
   const dialogRef = useRef<HTMLDialogElement>(null)
   const [activeImage, setActiveImage] = useState(0)
 
@@ -129,6 +130,8 @@ export function ReportDetailsDialog({ report, onClose }: ReportDetailsDialogProp
                 </div>
               )}
             </dl>
+
+            {children}
           </div>
         </div>
       )}

@@ -7,6 +7,8 @@ export function getPublicReports(filter: ReportFilter, signal?: AbortSignal) {
   params.set('pageSize', String(filter.pageSize))
   if (filter.municipality) params.set('municipality', filter.municipality)
   if (filter.type) params.set('type', filter.type)
+  if (filter.search) params.set('search', filter.search)
+  if (filter.period) params.set('period', filter.period)
 
   return request<ReportDto[]>(`/reports?${params}`, { signal })
 }

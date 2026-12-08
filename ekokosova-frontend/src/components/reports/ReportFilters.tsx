@@ -1,5 +1,5 @@
 import { MUNICIPALITIES } from '../../constants/municipalities'
-import { POLLUTION_TYPE_INFO } from '../../constants/reporting'
+import { POLLUTION_TYPE_INFO, REPORT_PERIODS } from '../../constants/reporting'
 import { POLLUTION_TYPES } from '../../types/report'
 import { Icon } from '../ui/Icon'
 
@@ -7,20 +7,25 @@ interface ReportFiltersProps {
   search: string
   municipality: string
   type: string
+  period?: string
   onSearchChange: (value: string) => void
   onMunicipalityChange: (value: string) => void
   onTypeChange: (value: string) => void
+  onPeriodChange?: (value: string) => void
   onClear: () => void
 }
 
 export function ReportFilters(props: ReportFiltersProps) {
-  const hasFilters = Boolean(props.search || props.municipality || props.type)
+  const showPeriod = Boolean(props.onPeriodChange)
+  const hasFilters = Boolean(props.search || props.municipality || props.type || props.period)
 
   return (
     <form
       role="search"
       onSubmit={(event) => event.preventDefault()}
-      className="card grid gap-4 p-4 sm:grid-cols-2 sm:p-5 lg:grid-cols-[1.6fr_1fr_1fr_auto] lg:items-end"
+      className={`card grid gap-4 p-4 sm:grid-cols-2 sm:p-5 lg:items-end ${
+        showPeriod ? 'lg:grid-cols-[1.6fr_1fr_1fr_1fr_auto]' : 'lg:grid-cols-[1.6fr_1fr_1fr_auto]'
+      }`}
     >
       <div className="sm:col-span-2 lg:col-span-1">
         <label htmlFor="filter-search" className="field-label">
@@ -36,7 +41,7 @@ export function ReportFilters(props: ReportFiltersProps) {
             type="search"
             value={props.search}
             onChange={(event) => props.onSearchChange(event.target.value)}
-            placeholder="Titulli, adresa ose komuna…"
+            placeholder="Titulli ose adresa…"
             className="field-input pl-10"
           />
         </div>
@@ -79,6 +84,27 @@ export function ReportFilters(props: ReportFiltersProps) {
           ))}
         </select>
       </div>
+
+      {showPeriod && (
+        <div>
+          <label htmlFor="filter-period" className="field-label">
+            Periudha
+          </label>
+          <select
+            id="filter-period"
+            value={props.period ?? ''}
+            onChange={(event) => props.onPeriodChange?.(event.target.value)}
+            className="field-input"
+          >
+            <option value="">Çdo kohë</option>
+            {REPORT_PERIODS.map((period) => (
+              <option key={period.value} value={period.value}>
+                {period.label}
+              </option>
+            ))}
+          </select>
+        </div>
+      )}
 
       <button
         type="button"

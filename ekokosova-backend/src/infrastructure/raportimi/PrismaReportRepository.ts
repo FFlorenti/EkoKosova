@@ -1,9 +1,11 @@
 import type { IReportRepository } from '../../application/raportimi/IReportRepository'
-import type { ReportQueryFilter } from '../../application/raportimi/ReportFilter'
+import { REPORT_PERIODS, type ReportQueryFilter } from '../../application/raportimi/ReportFilter'
 import { Location } from '../../domain/raportimi/Location'
 import { PollutionReport } from '../../domain/raportimi/PollutionReport'
 import type { PollutionReport as ReportRecord, ReportImage as ImageRecord } from '../common/prisma/generated/client'
 import type { Database } from '../common/prisma/prismaClient'
+
+const DAY_MS = 24 * 60 * 60 * 1000
 
 const WITH_IMAGES = { images: { orderBy: { position: 'asc' as const } } }
 
@@ -57,11 +59,19 @@ export class PrismaReportRepository implements IReportRepository {
   }
 
   async query(filter: ReportQueryFilter): Promise<PollutionReport[]> {
+    const since = filter.period ? new Date(Date.now() - REPORT_PERIODS[filter.period] * DAY_MS) : undefined
     const rows = await this.db.pollutionReport.findMany({
       where: {
         status: { in: filter.statuses },
         municipality: filter.municipality,
         type: filter.type,
+        createdAt: since ? { gte: since } : undefined,
+        OR: filter.search
+          ? [
+              { title: { contains: filter.search, mode: 'insensitive' } },
+              { address: { contains: filter.search, mode: 'insensitive' } },
+            ]
+          : undefined,
       },
       include: WITH_IMAGES,
       orderBy: { createdAt: 'desc' },

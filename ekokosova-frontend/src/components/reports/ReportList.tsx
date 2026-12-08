@@ -2,7 +2,6 @@ import { useState } from 'react'
 import { Link } from 'react-router'
 import { usePublicReports } from '../../hooks/usePublicReports'
 import type { PollutionType, ReportDto } from '../../types/report'
-import { filterBySearch } from '../../utils/search'
 import { REPORT_NEW_PATH } from '../layout/navigation'
 import { Alert } from '../ui/Alert'
 import { EmptyState } from '../ui/EmptyState'
@@ -16,6 +15,7 @@ interface ReportListProps {
   municipality?: string
   type?: PollutionType
   search?: string
+  period?: string
   showMoreButton?: boolean
   onClearFilters?: () => void
 }
@@ -25,14 +25,17 @@ export function ReportList({
   municipality,
   type,
   search = '',
+  period,
   showMoreButton = false,
   onClearFilters,
 }: ReportListProps) {
-  const { reports, status, error, hasMore, loadMore, retry } = usePublicReports(municipality, type, pageSize)
+  const { reports, status, error, hasMore, loadMore, retry } = usePublicReports(
+    { municipality, type, search: search.trim() || undefined, period },
+    pageSize,
+  )
   const [selectedReport, setSelectedReport] = useState<ReportDto | null>(null)
 
-  const visibleReports = filterBySearch(reports, search)
-  const hasFilters = Boolean(municipality || type || search)
+  const hasFilters = Boolean(municipality || type || search || period)
 
   if (status === 'loading' && reports.length === 0) {
     return (
@@ -65,18 +68,18 @@ export function ReportList({
     <>
       {showMoreButton && (
         <p className="mb-5 text-sm text-muted" aria-live="polite">
-          {visibleReports.length} raporte
-          {search && ` nga ${reports.length} të ngarkuara`}
+          {reports.length}
+          {hasMore && '+'} raporte
         </p>
       )}
 
-      {visibleReports.length === 0 ? (
+      {reports.length === 0 ? (
         <EmptyState
           icon="inbox"
           title={hasFilters ? 'Asnjë raport nuk përputhet me filtrat' : 'Ende nuk ka raporte të verifikuara'}
           text={
             hasFilters
-              ? 'Provoni një komunë ose lloj tjetër ndotjeje, ose pastroni filtrat.'
+              ? 'Provoni një kërkim, komunë, lloj ose periudhë tjetër, ose pastroni filtrat.'
               : 'Raportet shfaqen këtu pasi administratorët i verifikojnë.'
           }
           action={
@@ -93,7 +96,7 @@ export function ReportList({
         />
       ) : (
         <div className="grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
-          {visibleReports.map((report) => (
+          {reports.map((report) => (
             <ReportCard key={report.id} report={report} onOpen={setSelectedReport} />
           ))}
         </div>

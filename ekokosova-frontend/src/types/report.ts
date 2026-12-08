@@ -26,6 +26,8 @@ export interface ReportDto {
 export interface ReportFilter {
   municipality?: string
   type?: PollutionType
+  search?: string
+  period?: string
   page: number
   pageSize: number
 }

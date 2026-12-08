@@ -1,11 +1,12 @@
 import { useEffect, useState } from 'react'
 import { errorMessage } from '../services/api'
 import { getPublicReports } from '../services/reportService'
-import type { PollutionType, ReportDto } from '../types/report'
+import type { ReportDto, ReportFilter } from '../types/report'
 
 type Status = 'loading' | 'success' | 'error'
 
-export function usePublicReports(municipality: string | undefined, type: PollutionType | undefined, pageSize: number) {
+export function usePublicReports(filter: Omit<ReportFilter, 'page' | 'pageSize'>, pageSize: number) {
+  const { municipality, type, search, period } = filter
   const [reports, setReports] = useState<ReportDto[]>([])
   const [page, setPage] = useState(1)
   const [status, setStatus] = useState<Status>('loading')
@@ -16,7 +17,7 @@ export function usePublicReports(municipality: string | undefined, type: Polluti
   useEffect(() => {
     const controller = new AbortController()
 
-    getPublicReports({ municipality, type, page, pageSize }, controller.signal)
+    getPublicReports({ municipality, type, search, period, page, pageSize }, controller.signal)
       .then((newReports) => {
         setReports((current) => (page === 1 ? newReports : [...current, ...newReports]))
         setHasMore(newReports.length === pageSize)
@@ -29,7 +30,7 @@ export function usePublicReports(municipality: string | undefined, type: Polluti
       })
 
     return () => controller.abort()
-  }, [municipality, type, page, pageSize, attempt])
+  }, [municipality, type, search, period, page, pageSize, attempt])
 
   function loadMore() {
     setStatus('loading')

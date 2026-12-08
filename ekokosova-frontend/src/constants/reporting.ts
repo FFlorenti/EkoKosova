@@ -11,6 +11,17 @@ export const REPORT_RULES = {
 
 export const PAGE_SIZE = 12
 
+export const REPORT_PERIODS = [
+  { value: '7d', label: '7 ditët e fundit' },
+  { value: '30d', label: 'Muaji i fundit' },
+] as const
+
+export type ReportPeriod = (typeof REPORT_PERIODS)[number]['value']
+
+export function isReportPeriod(value: string | null): value is ReportPeriod {
+  return REPORT_PERIODS.some((period) => period.value === value)
+}
+
 export const REASON_MAX = 500
 
 // Duhet të përputhet me transitions.ts në backend.

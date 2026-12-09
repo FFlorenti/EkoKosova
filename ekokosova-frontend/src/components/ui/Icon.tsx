@@ -64,6 +64,8 @@ const PATHS = {
     </>
   ),
   arrowRight: <path d="M5 12h14M12 5l7 7-7 7" />,
+  chevronLeft: <path d="m15 18-6-6 6-6" />,
+  chevronRight: <path d="m9 18 6-6-6-6" />,
   checkCircle: (
     <>
       <circle cx="12" cy="12" r="10" />

@@ -1,5 +1,6 @@
 import { Link } from 'react-router'
 import type { ReportDto } from '../../types/report'
+import { MY_REPORTS_PATH } from '../layout/navigation'
 import { Icon } from '../ui/Icon'
 
 interface SubmitSuccessProps {
@@ -30,8 +31,8 @@ export function SubmitSuccess({ report, onNewReport }: SubmitSuccessProps) {
           <button type="button" onClick={onNewReport} className="btn-secondary">
             Raporto tjetër ndotje
           </button>
-          <Link to="/raportimet" className="btn-primary">
-            Shiko raportimet
+          <Link to={MY_REPORTS_PATH} className="btn-primary">
+            Shiko raportet e mia
           </Link>
         </div>
       </div>

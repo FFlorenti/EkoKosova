@@ -4,6 +4,7 @@ import Ballina from './pages/Ballina'
 import Kontakto from './pages/Kontakto'
 import Kycu from './pages/Kycu'
 import NotFound from './pages/NotFound'
+import RaportetEMia from './pages/raportimi/RaportetEMia'
 import Raportimet from './pages/raportimi/Raportimet'
 import RaportoNdotje from './pages/raportimi/RaportoNdotje'
 import Regjistrohu from './pages/Regjistrohu'
@@ -16,6 +17,7 @@ export default function App() {
           <Route index element={<Ballina />} />
           <Route path="raportimet" element={<Raportimet />} />
           <Route path="raportimet/raporto" element={<RaportoNdotje />} />
+          <Route path="raportet-e-mia" element={<RaportetEMia />} />
           <Route path="kontakto" element={<Kontakto />} />
           <Route path="regjistrohu" element={<Regjistrohu />} />
           <Route path="kycu" element={<Kycu />} />

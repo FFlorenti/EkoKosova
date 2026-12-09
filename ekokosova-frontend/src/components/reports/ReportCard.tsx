@@ -1,3 +1,4 @@
+import type { ReactNode } from 'react'
 import { POLLUTION_TYPE_INFO } from '../../constants/reporting'
 import type { ReportDto } from '../../types/report'
 import { formatDate } from '../../utils/format'
@@ -7,9 +8,10 @@ import { StatusBadge, TypeBadge } from './badges'
 interface ReportCardProps {
   report: ReportDto
   onOpen: (report: ReportDto) => void
+  actions?: ReactNode
 }
 
-export function ReportCard({ report, onOpen }: ReportCardProps) {
+export function ReportCard({ report, onOpen, actions }: ReportCardProps) {
   const cover = report.images[0]
 
   return (
@@ -69,6 +71,8 @@ export function ReportCard({ report, onOpen }: ReportCardProps) {
           <span className="sr-only">: {report.title}</span>
           <Icon name="arrowRight" className="size-4 transition-transform group-hover:translate-x-0.5" />
         </button>
+
+        {actions && <div className="mt-5 flex gap-3 border-t border-line pt-4">{actions}</div>}
       </div>
     </article>
   )

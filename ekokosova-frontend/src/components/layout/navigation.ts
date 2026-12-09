@@ -1,7 +1,9 @@
+export const REPORT_NEW_PATH = '/raportimet/raporto'
+export const MY_REPORTS_PATH = '/raportet-e-mia'
+
 export const NAV_LINKS = [
   { to: '/', label: 'Ballina' },
   { to: '/raportimet', label: 'Raportimet' },
+  { to: MY_REPORTS_PATH, label: 'Raportet e mia' },
   { to: '/kontakto', label: 'Kontakto' },
 ] as const
-
-export const REPORT_NEW_PATH = '/raportimet/raporto'

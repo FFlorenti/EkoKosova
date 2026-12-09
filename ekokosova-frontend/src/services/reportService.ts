@@ -11,6 +11,22 @@ export function getPublicReports(filter: ReportFilter, signal?: AbortSignal) {
   return request<ReportDto[]>(`/reports?${params}`, { signal })
 }
 
+export function getMyReports(signal?: AbortSignal) {
+  return request<ReportDto[]>('/reports/mine', { signal })
+}
+
+export function updateReport(id: string, title: string, description: string) {
+  return request<ReportDto>(`/reports/${id}`, {
+    method: 'PUT',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ title, description }),
+  })
+}
+
+export function deleteReport(id: string) {
+  return request<void>(`/reports/${id}`, { method: 'DELETE' })
+}
+
 export function submitReport(report: SubmitReportCommand) {
   const form = new FormData()
   form.append('title', report.title)

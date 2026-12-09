@@ -23,14 +23,12 @@ export interface ReportFormValues {
   longitude: string
 }
 
-export function validateReport(values: ReportFormValues) {
-  const errors: FormErrors<ReportFormValues> = {}
+export type ReportDetails = Pick<ReportFormValues, 'title' | 'description'>
+
+export function validateReportDetails(values: ReportDetails) {
+  const errors: FormErrors<ReportDetails> = {}
   const title = values.title.trim()
   const description = values.description.trim()
-
-  if (!isPollutionType(values.type)) {
-    errors.type = 'Zgjidhni llojin e ndotjes.'
-  }
 
   if (!title) {
     errors.title = 'Shkruani titullin e raportit.'
@@ -43,6 +41,18 @@ export function validateReport(values: ReportFormValues) {
   } else if (description.length > REPORT_RULES.descriptionMax) {
     errors.description = `Përshkrimi mund të ketë deri në ${REPORT_RULES.descriptionMax} karaktere.`
   }
+
+  return errors
+}
+
+export function validateReport(values: ReportFormValues) {
+  const errors: FormErrors<ReportFormValues> = {}
+
+  if (!isPollutionType(values.type)) {
+    errors.type = 'Zgjidhni llojin e ndotjes.'
+  }
+
+  Object.assign(errors, validateReportDetails(values))
 
   if (!isMunicipality(values.municipality)) {
     errors.municipality = 'Zgjidhni komunën.'

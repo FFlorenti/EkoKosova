@@ -16,6 +16,7 @@ export function reportsRoutes(controller: ReportsController, tokens: ITokenServi
   const auth = requireAuth(tokens)
 
   router.get('/', controller.getPublic)
+  router.get('/mine', auth, controller.getMine)
   router.post('/', auth, upload.array('images', MAX_IMAGES), controller.submit)
   router.put('/:id', auth, controller.update)
   router.delete('/:id', auth, controller.remove)

@@ -47,6 +47,15 @@ export class PrismaReportRepository implements IReportRepository {
     return row ? toDomain(row) : null
   }
 
+  async getByUser(userId: string): Promise<PollutionReport[]> {
+    const rows = await this.db.pollutionReport.findMany({
+      where: { userId },
+      include: WITH_IMAGES,
+      orderBy: { createdAt: 'desc' },
+    })
+    return rows.map(toDomain)
+  }
+
   async query(filter: ReportQueryFilter): Promise<PollutionReport[]> {
     const rows = await this.db.pollutionReport.findMany({
       where: {
@@ -65,7 +74,7 @@ export class PrismaReportRepository implements IReportRepository {
   async update(report: PollutionReport): Promise<void> {
     await this.db.pollutionReport.update({
       where: { id: report.id },
-      data: { title: report.title, description: report.description },
+      data: { title: report.title, description: report.description, status: report.status },
     })
   }
 

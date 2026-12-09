@@ -32,6 +32,10 @@ export class ReportsController {
     res.json(reports)
   }
 
+  getMine = async (_req: Request, res: Response) => {
+    res.json(await this.reporting.getMine(currentUser(res).id))
+  }
+
   submit = async (req: Request, res: Response) => {
     const body = req.body ?? {}
     const files = (req.files as Express.Multer.File[] | undefined) ?? []

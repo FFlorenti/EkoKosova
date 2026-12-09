@@ -106,6 +106,13 @@ export class PollutionReport {
     this.data.title = checkTitle(title)
     this.data.description = checkDescription(description)
   }
+
+  changeStatus(newStatus: ReportStatus) {
+    if (newStatus === this.data.status) {
+      throw new ConflictError('Raporti e ka tashmë këtë status.')
+    }
+    this.data.status = newStatus
+  }
 }
 
 function checkTitle(value: string) {

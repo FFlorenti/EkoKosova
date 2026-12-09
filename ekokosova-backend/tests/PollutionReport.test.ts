@@ -49,6 +49,17 @@ describe('PollutionReport', () => {
     })
     expect(() => report.updateDetails('T2', 'D2')).toThrow(ConflictError)
   })
+
+  it('ndryshon statusin dhe nuk lejon më editim', () => {
+    const report = newReport()
+    report.changeStatus('UnderReview')
+    expect(report.status).toBe('UnderReview')
+    expect(report.isEditable()).toBe(false)
+  })
+
+  it('refuzon ndryshimin në të njëjtin status', () => {
+    expect(() => newReport().changeStatus('Submitted')).toThrow(ConflictError)
+  })
 })
 
 describe('Location', () => {

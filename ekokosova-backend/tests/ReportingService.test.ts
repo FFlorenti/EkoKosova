@@ -3,7 +3,13 @@ import type { IImageStorage } from '../src/application/raportimi/IImageStorage'
 import type { IReportRepository } from '../src/application/raportimi/IReportRepository'
 import { ReportingService } from '../src/application/raportimi/ReportingService'
 import type { SubmitReportCommand } from '../src/application/raportimi/SubmitReportCommand'
-import { ForbiddenError, ImageUploadError, ValidationError } from '../src/domain/common/errors'
+import {
+  ConflictError,
+  ForbiddenError,
+  ImageUploadError,
+  NotFoundError,
+  ValidationError,
+} from '../src/domain/common/errors'
 import type { PollutionReport } from '../src/domain/raportimi/PollutionReport'
 
 const JPEG = Buffer.from([0xff, 0xd8, 0xff, 0xe0, 0, 0, 0, 0, 0, 0, 0, 0])
@@ -16,10 +22,16 @@ class FakeReports implements IReportRepository {
   async getById(id: string) {
     return this.saved.find((report) => report.id === id) ?? null
   }
+  async getByUser(userId: string) {
+    return this.saved.filter((report) => report.userId === userId)
+  }
   async query() {
     return this.saved
   }
-  async update() {}
+  updated: PollutionReport[] = []
+  async update(report: PollutionReport) {
+    this.updated.push(report)
+  }
   async delete(id: string) {
     this.saved = this.saved.filter((report) => report.id !== id)
   }
@@ -58,6 +70,14 @@ function command(overrides: Partial<SubmitReportCommand> = {}): SubmitReportComm
 
 function image() {
   return { originalName: 'foto.jpg', mimeType: 'image/jpeg', size: JPEG.length, buffer: JPEG }
+}
+
+async function withReport() {
+  const reports = new FakeReports()
+  const images = new FakeImages()
+  const service = new ReportingService(reports, images, activeUsers)
+  const { id } = await service.submit(command({ images: [image(), image()] }))
+  return { reports, images, service, id }
 }
 
 describe('ReportingService.submit', () => {
@@ -99,5 +119,83 @@ describe('ReportingService.getPublic', () => {
   it('kërkon pageSize mes 1 dhe 100', async () => {
     const service = new ReportingService(new FakeReports(), new FakeImages(), activeUsers)
     await expect(service.getPublic({ page: 1, pageSize: 101 })).rejects.toThrow(ValidationError)
+  })
+})
+
+describe('ReportingService.getMine', () => {
+  it('kthen vetëm raportet e përdoruesit, edhe ato të paverifikuara', async () => {
+    const { service, id } = await withReport()
+    await service.submit(command({ userId: 'u2' }))
+
+    const mine = await service.getMine('u1')
+
+    expect(mine.map((report) => report.id)).toEqual([id])
+    expect(mine[0].status).toBe('Submitted')
+  })
+})
+
+describe('ReportingService.update', () => {
+  it('pronari e ndryshon titullin dhe përshkrimin', async () => {
+    const { service, reports, id } = await withReport()
+
+    const dto = await service.update(id, 'u1', ' Titull i ri ', 'Përshkrim i ri')
+
+    expect(dto.title).toBe('Titull i ri')
+    expect(dto.description).toBe('Përshkrim i ri')
+    expect(reports.updated).toHaveLength(1)
+  })
+
+  it('refuzon përdoruesin që nuk është pronar', async () => {
+    const { service, reports, id } = await withReport()
+    await expect(service.update(id, 'u2', 'T', 'D')).rejects.toThrow(ForbiddenError)
+    expect(reports.updated).toHaveLength(0)
+  })
+
+  it('refuzon raportin që është në shqyrtim', async () => {
+    const { service, reports, id } = await withReport()
+    reports.saved[0].changeStatus('UnderReview')
+    await expect(service.update(id, 'u1', 'T', 'D')).rejects.toThrow(ConflictError)
+    expect(reports.updated).toHaveLength(0)
+  })
+
+  it('kthen NotFoundError kur raporti nuk ekziston', async () => {
+    const { service } = await withReport()
+    const unknownId = '00000000-0000-4000-8000-000000000000'
+    await expect(service.update(unknownId, 'u1', 'T', 'D')).rejects.toThrow(NotFoundError)
+  })
+})
+
+describe('ReportingService.remove', () => {
+  it('fshin raportin bashkë me fotografitë', async () => {
+    const { service, reports, images, id } = await withReport()
+    await service.remove(id, 'u1')
+    expect(reports.saved).toHaveLength(0)
+    expect(images.deleted).toEqual(['key-1', 'key-2'])
+  })
+
+  it('refuzon përdoruesin që nuk është pronar', async () => {
+    const { service, reports, id } = await withReport()
+    await expect(service.remove(id, 'u2')).rejects.toThrow(ForbiddenError)
+    expect(reports.saved).toHaveLength(1)
+  })
+
+  it('refuzon raportin që është në shqyrtim dhe i ruan fotografitë', async () => {
+    const { service, reports, images, id } = await withReport()
+    reports.saved[0].changeStatus('UnderReview')
+    await expect(service.remove(id, 'u1')).rejects.toThrow(ConflictError)
+    expect(reports.saved).toHaveLength(1)
+    expect(images.deleted).toHaveLength(0)
+  })
+})
+
+describe('ReportingService.save', () => {
+  it('e ruan raportin me statusin e ri', async () => {
+    const { service, reports, id } = await withReport()
+    const report = (await service.getById(id))!
+    report.changeStatus('UnderReview')
+
+    await service.save(report)
+
+    expect(reports.updated[0].status).toBe('UnderReview')
   })
 })

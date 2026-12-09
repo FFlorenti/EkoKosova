@@ -87,6 +87,11 @@ export class ReportingService implements IReportingService, IReportQuery {
     await this.deleteImages(report.images)
   }
 
+  async getMine(userId: string): Promise<ReportDto[]> {
+    const reports = await this.reports.getByUser(userId)
+    return reports.map(toReportDto)
+  }
+
   async getPublic(filter: ReportFilter): Promise<ReportDto[]> {
     if (filter.pageSize < 1 || filter.pageSize > 100) {
       throw new ValidationError('pageSize duhet të jetë mes 1 dhe 100.')
@@ -108,6 +113,10 @@ export class ReportingService implements IReportingService, IReportQuery {
     const report = await this.getById(id)
     if (!report) throw new NotFoundError('Raporti nuk u gjet.')
     return report.userId
+  }
+
+  save(report: PollutionReport): Promise<void> {
+    return this.reports.update(report)
   }
 
   private async getOwnedReport(id: string, userId: string) {

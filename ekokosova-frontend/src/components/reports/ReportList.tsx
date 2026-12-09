@@ -2,6 +2,7 @@ import { useState } from 'react'
 import { Link } from 'react-router'
 import { usePublicReports } from '../../hooks/usePublicReports'
 import type { PollutionType, ReportDto } from '../../types/report'
+import { filterBySearch } from '../../utils/search'
 import { REPORT_NEW_PATH } from '../layout/navigation'
 import { Alert } from '../ui/Alert'
 import { EmptyState } from '../ui/EmptyState'
@@ -115,17 +116,5 @@ export function ReportList({
 
       <ReportDetailsDialog report={selectedReport} onClose={() => setSelectedReport(null)} />
     </>
-  )
-}
-
-function filterBySearch(reports: ReportDto[], search: string) {
-  const text = search.trim().toLowerCase()
-  if (!text) return reports
-
-  return reports.filter(
-    (report) =>
-      report.title.toLowerCase().includes(text) ||
-      report.address.toLowerCase().includes(text) ||
-      report.municipality.toLowerCase().includes(text),
   )
 }

@@ -11,6 +11,17 @@ export const REPORT_RULES = {
 
 export const PAGE_SIZE = 12
 
+export const REASON_MAX = 500
+
+// Duhet të përputhet me transitions.ts në backend.
+export const NEXT_STATUSES: Record<ReportStatus, ReportStatus[]> = {
+  Submitted: ['UnderReview'],
+  UnderReview: ['Verified', 'Rejected'],
+  Verified: ['Resolved'],
+  Resolved: [],
+  Rejected: [],
+}
+
 interface PollutionTypeInfo {
   label: string
   description: string

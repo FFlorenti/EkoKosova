@@ -10,6 +10,7 @@ import Raportimet from './pages/raportimi/Raportimet'
 import RaportoNdotje from './pages/raportimi/RaportoNdotje'
 import Regjistrohu from './pages/Regjistrohu'
 import RrethNesh from './pages/RrethNesh'
+import Shqyrtimi from './pages/shqyrtimi/Shqyrtimi'
 import SiFunksionon from './pages/SiFunksionon'
 
 export default function App() {
@@ -27,6 +28,7 @@ export default function App() {
           <Route path="regjistrohu" element={<Regjistrohu />} />
           <Route path="kycu" element={<Kycu />} />
           <Route path="paneli" element={<Paneli />} />
+          <Route path="shqyrtimi" element={<Shqyrtimi />} />
           <Route path="*" element={<NotFound />} />
         </Route>
       </Routes>

@@ -1,5 +1,6 @@
 export const REPORT_NEW_PATH = '/raportimet/raporto'
 export const MY_REPORTS_PATH = '/raportet-e-mia'
+export const REVIEW_LINK = { to: '/shqyrtimi', label: 'Shqyrtimi' }
 
 export const NAV_LINKS = [
   { to: '/', label: 'Ballina' },

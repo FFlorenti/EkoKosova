@@ -4,7 +4,7 @@ import { useSession } from '../../hooks/useSession'
 import { logout } from '../../services/authService'
 import { Icon } from '../ui/Icon'
 import { Logo } from './Logo'
-import { NAV_LINKS, REPORT_NEW_PATH } from './navigation'
+import { NAV_LINKS, REPORT_NEW_PATH, REVIEW_LINK } from './navigation'
 
 const linkClass = ({ isActive }: { isActive: boolean }) =>
   `rounded-lg px-3 py-2 text-sm font-medium whitespace-nowrap transition-colors ${
@@ -16,6 +16,7 @@ export function Navbar() {
   const closeMenu = () => setOpen(false)
   const user = useSession()
   const navigate = useNavigate()
+  const links = user?.role === 'Admin' ? [...NAV_LINKS, REVIEW_LINK] : NAV_LINKS
 
   function handleLogout() {
     closeMenu()
@@ -29,7 +30,7 @@ export function Navbar() {
         <Logo />
 
         <ul className="hidden items-center gap-1 xl:flex">
-          {NAV_LINKS.map((link) => (
+          {links.map((link) => (
             <li key={link.to}>
               <NavLink to={link.to} end={link.to === '/'} className={linkClass}>
                 {link.label}
@@ -77,7 +78,7 @@ export function Navbar() {
       {open && (
         <div id="mobile-menu" className="border-t border-line bg-white xl:hidden">
           <ul className="container-page flex flex-col gap-1 py-3">
-            {NAV_LINKS.map((link) => (
+            {links.map((link) => (
               <li key={link.to}>
                 <NavLink
                   to={link.to}

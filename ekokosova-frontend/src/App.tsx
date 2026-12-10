@@ -3,6 +3,7 @@ import { Layout } from './components/layout/Layout'
 import Ballina from './pages/Ballina'
 import Kontakto from './pages/Kontakto'
 import Kycu from './pages/Kycu'
+import Mesazhet from './pages/Mesazhet'
 import Njoftimet from './pages/Njoftimet'
 import NotFound from './pages/NotFound'
 import Paneli from './pages/Paneli'
@@ -32,6 +33,7 @@ export default function App() {
           <Route path="paneli" element={<Paneli />} />
           <Route path="profili" element={<Profili />} />
           <Route path="njoftimet" element={<Njoftimet />} />
+          <Route path="mesazhet" element={<Mesazhet />} />
           <Route path="shqyrtimi" element={<Shqyrtimi />} />
           <Route path="*" element={<NotFound />} />
         </Route>

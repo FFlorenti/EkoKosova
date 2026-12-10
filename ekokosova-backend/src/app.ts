@@ -28,7 +28,7 @@ export function createApp(container: Container) {
 
   app.use('/api/reports', reportsRoutes(container.reportsController, container.tokenService))
   app.use('/api/review', reviewRoutes(container.reviewController, container.tokenService))
-  app.use('/api/contact', contactRoutes(container.contactController))
+  app.use('/api/contact', contactRoutes(container.contactController, container.tokenService))
   app.use('/api/auth', authRoutes(container.authController, container.tokenService))
   app.use('/api/users', usersRoutes(container.userAdmin, container.tokenService))
   app.use('/api/notifications', notificationsRoutes(container.notificationsController, container.tokenService))

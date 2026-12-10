@@ -7,6 +7,7 @@ import { ReviewActions } from '../../components/review/ReviewActions'
 import { ReviewList } from '../../components/review/ReviewList'
 import { StatusTabs } from '../../components/review/StatusTabs'
 import { EmptyState } from '../../components/ui/EmptyState'
+import { Icon } from '../../components/ui/Icon'
 import { PageHeader } from '../../components/ui/PageHeader'
 import { useSession } from '../../hooks/useSession'
 import { useStatusCounts } from '../../hooks/useStatusCounts'
@@ -21,6 +22,14 @@ export default function Shqyrtimi() {
         eyebrow="Shqyrtimi"
         title="Shqyrtimi i raporteve"
         description="Kontrolloni raportet e qytetarëve, verifikoni provat dhe përditësoni statusin."
+        actions={
+          user?.role === 'Admin' && (
+            <Link to="/mesazhet" className="btn-secondary">
+              <Icon name="mail" className="size-4" />
+              Mesazhet
+            </Link>
+          )
+        }
       />
 
       <section className="container-page space-y-6 py-8 sm:py-10">

@@ -1,3 +1,4 @@
+import { usersRoutes } from './presentation/common/users.routes'
 import cors from 'cors'
 import express from 'express'
 import helmet from 'helmet'
@@ -28,6 +29,7 @@ export function createApp(container: Container) {
   app.use('/api/review', reviewRoutes(container.reviewController, container.tokenService))
   app.use('/api/contact', contactRoutes(container.contactController))
   app.use('/api/auth', authRoutes(container.authController))
+  app.use('/api/users', usersRoutes(container.userAdmin, container.tokenService))
 
   app.use((_req, res) => {
     res.status(404).json({ message: 'Rruga nuk u gjet.' })

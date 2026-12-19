@@ -1,3 +1,5 @@
+import { UserAdminService } from './application/common/UserAdminService'
+import { PrismaUserAdminRepository } from './infrastructure/common/PrismaUserAdminRepository'
 import { AuthService } from './application/common/AuthService'
 import { ContactService } from './application/common/ContactService'
 import type { IImageStorage } from './application/raportimi/IImageStorage'
@@ -41,6 +43,8 @@ export function createContainer() {
   const authService = new AuthService(new PrismaUserRepository(db), new BcryptPasswordHasher(), tokenService)
 
   return {
+    userAdmin: new UserAdminService(new PrismaUserAdminRepository(db)),
+    userQuery: new PrismaUserQuery(db),
     db,
     tokenService,
     reportingService,

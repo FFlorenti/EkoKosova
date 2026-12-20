@@ -42,23 +42,19 @@ export function Navbar() {
         <div className="flex items-center gap-2">
           {user ? (
             <>
-              <Link
-                to="/paneli"
-                className="hidden max-w-40 truncate rounded-lg px-3 py-2 text-sm font-medium text-ink/80 transition-colors hover:bg-brand-50 hover:text-brand-800 lg:inline"
-                title={user.email}
-              >
-                {user.name}
-              </Link>
-              <button type="button" onClick={handleLogout} className="btn-secondary hidden sm:inline-flex">
+              <NavLink to="/paneli" className="btn-secondary hidden whitespace-nowrap sm:inline-flex" title={user.email}>
+                Dashboard
+              </NavLink>
+              <button type="button" onClick={handleLogout} className="btn-secondary hidden whitespace-nowrap sm:inline-flex">
                 Çkyçu
               </button>
             </>
           ) : (
-            <Link to="/regjistrohu" className="btn-secondary hidden sm:inline-flex">
+            <Link to="/regjistrohu" className="btn-secondary hidden whitespace-nowrap sm:inline-flex">
               Kyçu
             </Link>
           )}
-          <Link to={REPORT_NEW_PATH} className="btn-primary hidden sm:inline-flex">
+          <Link to={REPORT_NEW_PATH} className="btn-primary hidden whitespace-nowrap sm:inline-flex">
             <Icon name="send" className="size-4" />
             Raporto ndotje
           </Link>
@@ -92,8 +88,8 @@ export function Navbar() {
             ))}
             {user && (
               <li>
-                <NavLink to="/paneli" onClick={closeMenu} className={(state) => `${linkClass(state)} block truncate`}>
-                  Paneli · {user.name}
+                <NavLink to="/paneli" onClick={closeMenu} className={(state) => `${linkClass(state)} block`}>
+                  Dashboard
                 </NavLink>
               </li>
             )}

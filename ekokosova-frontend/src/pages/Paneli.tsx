@@ -1,3 +1,4 @@
+import AdminPaneli from './AdminPaneli'
 import { useState } from 'react'
 import { Link } from 'react-router'
 import { MY_REPORTS_PATH, REPORT_NEW_PATH } from '../components/layout/navigation'
@@ -14,7 +15,7 @@ import { formatDate } from '../utils/format'
 
 const RECENT_COUNT = 5
 
-export default function Paneli() {
+function UserPaneli() {
   const user = useSession()
   const { reports, status, error, retry } = useMyReports()
   const [openedReport, setOpenedReport] = useState<ReportDto | null>(null)
@@ -211,4 +212,9 @@ export default function Paneli() {
       <ReportDetailsDialog report={openedReport} onClose={() => setOpenedReport(null)} />
     </>
   )
+}
+
+export default function Paneli() {
+  const user = useSession()
+  return user?.role === 'Admin' ? <AdminPaneli /> : <UserPaneli />
 }
